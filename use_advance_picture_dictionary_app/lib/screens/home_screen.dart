@@ -7,6 +7,7 @@ import '../services/interlink_service.dart';
 import 'picture_word_detail_screen.dart';
 import 'picture_quiz_screen.dart';
 import 'settings_screen.dart';
+import '../services/admin_auth_service.dart';
 import '../services/favorites_history_service.dart';
 import '../services/firestore_sync_service.dart';
 import 'favorites_screen.dart';
@@ -29,6 +30,47 @@ class _HomeScreenState extends State<HomeScreen> {
   List<String> _categories = ['All'];
   String _selectedCategory = 'All';
   bool _isLoading = true;
+  int _logoTapCount = 0;
+  DateTime? _lastLogoTapTime;
+
+  void _onLogoTapped() async {
+    final now = DateTime.now();
+    if (_lastLogoTapTime == null || now.difference(_lastLogoTapTime!) > const Duration(seconds: 2)) {
+      _logoTapCount = 1;
+    } else {
+      _logoTapCount++;
+    }
+    _lastLogoTapTime = now;
+
+    if (_logoTapCount >= 7) {
+      _logoTapCount = 0;
+      final isCurrentlyVisible = AdminAuthService.instance.isAdminPanelVisible;
+      if (!isCurrentlyVisible) {
+        await AdminAuthService.instance.setAdminPanelVisible(true);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Admin Panel is now revealed and accessible in Settings!'),
+              backgroundColor: Color(0xFF2E3192),
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+      } else {
+        await AdminAuthService.instance.setAdminPanelVisible(false);
+        AdminAuthService.instance.lock();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Admin Panel is now hidden.'),
+              backgroundColor: Colors.black87,
+              duration: Duration(seconds: 3),
+            ),
+          );
+        }
+      }
+    }
+  }
 
   @override
   void initState() {
@@ -196,20 +238,23 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: Image.asset(
-                'assets/images/app_logo.png',
-                width: 32,
-                height: 32,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) => Container(
-                  padding: const EdgeInsets.all(5),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primary.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(8),
+            GestureDetector(
+              onTap: _onLogoTapped,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: Image.asset(
+                  'assets/images/app_logo.png',
+                  width: 32,
+                  height: 32,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) => Container(
+                    padding: const EdgeInsets.all(5),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Icon(Icons.image_search_rounded, color: theme.colorScheme.primary, size: 22),
                   ),
-                  child: Icon(Icons.image_search_rounded, color: theme.colorScheme.primary, size: 22),
                 ),
               ),
             ),

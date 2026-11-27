@@ -6,6 +6,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'firebase_init_state.dart';
 import 'screens/home_screen.dart';
+import 'services/admin_auth_service.dart';
 import 'services/billing_service.dart';
 import 'services/ad_service.dart';
 import 'services/freemium_gatekeeper.dart';
@@ -21,6 +22,7 @@ void main() async {
 
   // Initialize In-App Purchases, Mobile Ads, and Freemium Gatekeeper
   try {
+    await AdminAuthService.instance.init();
     await BillingService.instance.init();
     await AdService.instance.init();
     await FreemiumGatekeeper.init();

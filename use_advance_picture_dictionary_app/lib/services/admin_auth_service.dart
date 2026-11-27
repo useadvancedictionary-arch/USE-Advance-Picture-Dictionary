@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AdminAuthService {
   static final AdminAuthService instance = AdminAuthService._();
@@ -9,15 +10,20 @@ class AdminAuthService {
   static const String defaultPassword = 'Ateeque74';
   String _adminPassword = defaultPassword;
   bool _isAdminUnlocked = false;
+  bool _isAdminPanelVisible = false;
   bool _initialized = false;
 
   bool get isAdminUnlocked => _isAdminUnlocked;
+  bool get isAdminPanelVisible => _isAdminPanelVisible;
   String get adminPassword => _adminPassword;
 
   Future<void> init() async {
     if (_initialized) return;
     _initialized = true;
     try {
+      final prefs = await SharedPreferences.getInstance();
+      _isAdminPanelVisible = prefs.getBool('admin_panel_visible') ?? false;
+
       final dir = await getApplicationDocumentsDirectory();
       final file = File('${dir.path}/.admin_auth_key');
       if (await file.exists()) {
@@ -28,6 +34,16 @@ class AdminAuthService {
       }
     } catch (e) {
       debugPrint('AdminAuthService init error: $e');
+    }
+  }
+
+  Future<void> setAdminPanelVisible(bool visible) async {
+    _isAdminPanelVisible = visible;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('admin_panel_visible', visible);
+    } catch (e) {
+      debugPrint('Error saving admin_panel_visible: $e');
     }
   }
 

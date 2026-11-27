@@ -22,6 +22,7 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   bool get _isAdminUnlocked => AdminAuthService.instance.isAdminUnlocked;
+  bool get _isAdminPanelVisible => AdminAuthService.instance.isAdminPanelVisible;
 
   @override
   Widget build(BuildContext context) {
@@ -40,21 +41,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
           child: ListView(
             padding: EdgeInsets.fromLTRB(16, 20, 16, 20 + MediaQuery.of(context).padding.bottom),
             children: [
-              // ── Admin Panel Section ──
-              _buildSectionHeader(
-                theme,
-                icon: Icons.admin_panel_settings_rounded,
-                title: 'Admin Panel',
-                subtitle: _isAdminUnlocked ? 'Authenticated' : 'Password protected',
-                color: const Color(0xFF2E3192),
-              ),
-              const SizedBox(height: 12),
-              if (!_isAdminUnlocked)
-                _buildAdminLockCard(theme)
-              else
-                _buildAdminPanel(theme),
+              if (_isAdminPanelVisible) ...[
+                // ── Admin Panel Section ──
+                _buildSectionHeader(
+                  theme,
+                  icon: Icons.admin_panel_settings_rounded,
+                  title: 'Admin Panel',
+                  subtitle: _isAdminUnlocked ? 'Authenticated' : 'Password protected',
+                  color: const Color(0xFF2E3192),
+                ),
+                const SizedBox(height: 12),
+                if (!_isAdminUnlocked)
+                  _buildAdminLockCard(theme)
+                else
+                  _buildAdminPanel(theme),
 
-              const SizedBox(height: 32),
+                const SizedBox(height: 32),
+              ],
 
               // ── My Vocabulary Section ──
               _buildSectionHeader(
